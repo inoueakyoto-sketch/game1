@@ -1,0 +1,167 @@
+body {
+  margin: 0;
+  background-color: #0d1117;
+  color: #fff;
+  font-family: "Orbitron", sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#game-container {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  box-shadow: 0 0 30px rgba(52, 152, 219, 0.3);
+  border-radius: 10px;
+}
+
+canvas {
+  background: radial-gradient(circle at center, #1a252f 0%, #0d1117 100%);
+  border-radius: 10px;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+#ui {
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  right: 15px;
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(16px, 4vw, 24px);
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+  pointer-events: none;
+  z-index: 10;
+}
+
+#message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(24px, 6vw, 40px);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 0 15px #f1c40f;
+  color: #fff;
+  display: none;
+  pointer-events: none;
+  z-index: 20;
+  width: 100%;
+}
+
+#touch-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 10;
+  opacity: 0.8;
+}
+
+#joystick-base {
+  width: 120px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(0, 210, 255, 0.5);
+  border-radius: 50%;
+  position: relative;
+}
+
+#joystick-stick {
+  width: 50px;
+  height: 50px;
+  background: rgba(0, 210, 255, 0.8);
+  border-radius: 50%;
+  position: absolute;
+  top: 35px;
+  left: 35px;
+  box-shadow: 0 0 10px #00d2ff;
+  pointer-events: none;
+}
+
+#right-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 15px;
+}
+
+#stamina-container {
+  width: 150px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  border: 1px solid #fff;
+}
+
+#stamina-bar {
+  height: 100%;
+  width: 100%;
+  background: #00ffcc;
+  border-radius: 4px;
+  box-shadow: 0 0 10px #00ffcc;
+  transition: width 0.1s linear;
+}
+
+/* ボタンレイアウト */
+#action-buttons {
+  display: flex;
+  gap: 15px;
+}
+
+#dash-btn,
+#attack-btn {
+  width: 75px;
+  height: 75px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-family: "Orbitron", sans-serif;
+  font-weight: bold;
+  font-size: 13px;
+  border-radius: 50%;
+  user-select: none;
+  outline: none;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+#dash-btn {
+  border: 2px solid rgba(0, 255, 204, 0.5);
+  box-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+}
+#dash-btn:active {
+  background: rgba(0, 255, 204, 0.3);
+}
+
+#attack-btn {
+  border: 2px solid rgba(241, 196, 15, 0.5);
+  box-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+}
+#attack-btn:active {
+  background: rgba(241, 196, 15, 0.3);
+}
+
+/* 攻撃クールダウンの暗転演出 */
+#cooldown-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  height: 0%; /* JSで制御 */
+  transition: height 0.1s linear;
+}

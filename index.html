@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Bounty Rush Mini: Ultimate FX Edition</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        margin: 0;
+        background-color: #0d1117;
+        color: #fff;
+        font-family: "Orbitron", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+      #game-container {
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+        box-shadow: 0 0 30px rgba(52, 152, 219, 0.3);
+        border-radius: 10px;
+      }
+      canvas {
+        background: radial-gradient(circle at center, #1a252f 0%, #0d1117 100%);
+        border-radius: 10px;
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+      }
+
+      /* セレクト（TOP）画面 */
+      #select-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(13, 17, 23, 0.95);
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        border-radius: 10px;
+      }
+      .title {
+        font-size: clamp(20px, 5vw, 36px);
+        margin-bottom: 30px;
+        text-shadow: 0 0 10px #00d2ff;
+        text-align: center;
+      }
+      .btn-container {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .select-btn {
+        padding: 15px 25px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 16px;
+        font-weight: bold;
+        color: #fff;
+        border: 2px solid #fff;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: 0.2s;
+      }
+      #btn-attacker {
+        border-color: #ff003c;
+        box-shadow: 0 0 10px rgba(255, 0, 60, 0.3);
+      }
+      #btn-attacker:hover {
+        background: #ff003c;
+      }
+      #btn-getter {
+        border-color: #f1c40f;
+        box-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+      }
+      #btn-getter:hover {
+        background: #f1c40f;
+        color: #000;
+      }
+      #btn-defender {
+        border-color: #00d2ff;
+        box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+      }
+      #btn-defender:hover {
+        background: #00d2ff;
+        color: #000;
+      }
+
+      /* UIレイアウト */
+      #ui {
+        position: absolute;
+        top: 10px;
+        left: 15px;
+        right: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: clamp(14px, 3.5vw, 20px);
+        font-weight: 700;
+        pointer-events: none;
+        z-index: 10;
+      }
+      #reset-btn {
+        padding: 6px 12px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid #fff;
+        color: #fff;
+        border-radius: 4px;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+      #reset-btn:hover {
+        background: #fff;
+        color: #000;
+      }
+      #message {
+        position: absolute;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: clamp(24px, 6vw, 40px);
+        font-weight: 700;
+        text-align: center;
+        display: none;
+        pointer-events: none;
+        z-index: 20;
+        width: 100%;
+      }
+
+      /* コントローラー */
+      #touch-controls {
+        position: absolute;
+        bottom: 15px;
+        left: 15px;
+        right: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        z-index: 10;
+      }
+      #joystick-base {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(0, 210, 255, 0.3);
+        border-radius: 50%;
+        position: relative;
+      }
+      #joystick-stick {
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 210, 255, 0.6);
+        border-radius: 50%;
+        position: absolute;
+        top: 28px;
+        left: 28px;
+        pointer-events: none;
+      }
+      #right-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+      }
+      #stamina-container {
+        width: 140px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+      }
+      #stamina-bar {
+        height: 100%;
+        width: 100%;
+        background: #00ffcc;
+        border-radius: 3px;
+      }
+      #action-buttons {
+        display: flex;
+        gap: 10px;
+      }
+      .action-btn {
+        width: 65px;
+        height: 65px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 11px;
+        border-radius: 50%;
+        outline: none;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      #dash-btn {
+        border: 2px solid #00ffcc;
+      }
+      #attack-btn {
+        border: 2px solid #f1c40f;
+      }
+      #cooldown-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 0%;
+        background: rgba(0, 0, 0, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game-container">
+      <div id="select-screen">
+        <div class="title">SELECT YOUR STYLE</div>
+        <div class="btn-container">
+          <button class="select-btn" id="btn-attacker">
+            ATTACKER<br /><span style="font-size: 10px; color: #aaa"
+              >技: 広範囲長めの気絶</span
+            >
+          </button>
+          <button class="select-btn" id="btn-getter">
+            GETTER<br /><span style="font-size: 10px; color: #aaa"
+              >技: 高速移動＆奪取早</span
+            >
+          </button>
+          <button class="select-btn" id="btn-defender">
+            DEFENDER<br /><span style="font-size: 10px; color: #aaa"
+              >技: 敵を遠くへ吹き飛ばす</span
+            >
+          </button>
+        </div>
+      </div>
+
+      <div id="ui">
+        <div>TIME: <span id="time">60</span></div>
+        <div>FLAGS: <span id="score">0 / 3</span></div>
+        <button id="reset-btn">RESET</button>
+      </div>
+
+      <div id="message"></div>
+      <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+      <div id="touch-controls">
+        <div id="joystick-base"><div id="joystick-stick"></div></div>
+        <div id="right-controls">
+          <div id="stamina-container"><div id="stamina-bar"></div></div>
+          <div id="action-buttons">
+            <button class="action-btn" id="dash-btn">DASH</button>
+            <button class="action-btn" id="attack-btn">
+              ATTACK
+              <div id="cooldown-overlay"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const timeEl = document.getElementById("time");
+      const scoreEl = document.getElementById("score");
+      const messageEl = document.getElementById("message");
+      const staminaBar = document.getElementById("stamina-bar");
+      const cooldownOverlay = document.getElementById("cooldown-overlay");
+      const selectScreen = document.getElementById("select-screen");
+      const resetBtn = document.getElementById("reset-btn");
+
+      let isGameOver = false;
+      let gameStarted = false;
+      let timeLeft = 60;
+      let capturedCount = 0;
+      let timerInterval = null;
+      let animationFrameId = null;
+
+      // 特殊エフェクト用配列
+      let particles = [];
+
+      // キー入力管理
+      const keys = {};
+      window.addEventListener(
+        "keydown",
+        (e) => (keys[e.key.toLowerCase()] = true)
+      );
+      window.addEventListener(
+        "keyup",
+        (e) => (keys[e.key.toLowerCase()] = false)
+      );
+
+      let inputVector = { x: 0, y: 0 };
+      let isDashPressed = false;
+      let isAttackPressed = false;
+
+      // タイプ別パラメータ定義
+      const STYLES = {
+        attacker: {
+          color: "#ff003c",
+          baseSpeed: 3.8,
+          flagSpeed: 0.4,
+          atkRadius: 85,
+          atkDuration: 15,
+          stunDuration: 240,
+          knockback: 35,
+        },
+        getter: {
+          color: "#f1c40f",
+          baseSpeed: 4.8,
+          flagSpeed: 0.8,
+          atkRadius: 55,
+          atkDuration: 10,
+          stunDuration: 120,
+          knockback: 20,
+        },
+        defender: {
+          color: "#00d2ff",
+          baseSpeed: 3.2,
+          flagSpeed: 0.3,
+          atkRadius: 70,
+          atkDuration: 12,
+          stunDuration: 100,
+          knockback: 100,
+        },
+      };
+
+      // キャラクター情報
+      let player = {
+        x: 400,
+        y: 520,
+        radius: 18,
+        stamina: 100,
+        angle: -Math.PI / 2,
+        style: "attacker",
+        ...STYLES.attacker,
+      };
+      let attackSkill = {
+        isActive: false,
+        x: 0,
+        y: 0,
+        timer: 0,
+        cooldown: 0,
+        maxCooldown: 200,
+        currentRadius: 0,
+      };
+
+      let allies = [];
+      let enemies = [];
+      let flags = [];
+
+      // --- エフェクト作成関数 ---
+      function createHitParticles(x, y, color) {
+        // ヒット時に飛び散る火花
+        for (let i = 0; i < 12; i++) {
+          particles.push({
+            type: "spark",
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 8,
+            vy: (Math.random() - 0.5) * 8,
+            radius: Math.random() * 3 + 2,
+            color: color || "#f1c40f",
+            life: 20,
+            maxLife: 20,
+          });
+        }
+      }
+
+      // --- ゲームの初期化・リセット処理 ---
+      function initGame(styleType) {
+        isGameOver = false;
+        timeLeft = 60;
+        capturedCount = 0;
+        particles = [];
+        messageEl.style.display = "none";
+
+        player.style = styleType;
+        Object.assign(player, STYLES[styleType]);
+        player.x = 400;
+        player.y = 520;
+        player.stamina = 100;
+        player.angle = -Math.PI / 2;
+        attackSkill.isActive = false;
+        attackSkill.cooldown = 0;
+
+        flags = [
+          { x: 150, y: 200, radius: 65, progress: 0, team: "none" },
+          { x: 400, y: 300, radius: 65, progress: 0, team: "none" },
+          { x: 650, y: 200, radius: 65, progress: 0, team: "none" },
+        ];
+
+        allies = [
+          {
+            x: 300,
+            y: 520,
+            radius: 18,
+            speed: 2.8,
+            color: "#2ecc71",
+            team: "player",
+            targetFlag: null,
+            stunTimer: 0,
+          },
+          {
+            x: 500,
+            y: 520,
+            radius: 18,
+            speed: 2.8,
+            color: "#2ecc71",
+            team: "player",
+            targetFlag: null,
+            stunTimer: 0,
+          },
+        ];
+
+        enemies = [
+          {
+            id: 1,
+            x: 200,
+            y: 80,
+            radius: 18,
+            speed: 2.5,
+            color: "#e74c3c",
+            team: "enemy",
+            targetFlag: null,
+            stunTimer: 0,
+            knockbackPower: 30,
+          },
+          {
+            id: 2,
+            x: 400,
+            y: 80,
+            radius: 18,
+            speed: 3.2,
+            color: "#9b59b6",
+            team: "enemy",
+            targetFlag: null,
+            stunTimer: 0,
+            knockbackPower: 20,
+          },
+          {
+            id: 3,
+            x: 600,
+            y: 80,
+            radius: 18,
+            speed: 2.2,
+            color: "#e67e22",
+            team: "enemy",
+            targetFlag: null,
+            stunTimer: 0,
+            knockbackPower: 45,
+          },
+        ];
+
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (!isGameOver && gameStarted) {
+            timeLeft--;
+            timeEl.innerText = timeLeft;
+            if (timeLeft <= 0) {
+              let pFlags = flags.filter((f) => f.team === "player").length;
+              let eFlags = flags.filter((f) => f.team === "enemy").length;
+              if (pFlags > eFlags)
+                endGame("WIN! タイムアップ勝利！", "#00ffcc");
+              else if (pFlags < eFlags)
+                endGame("LOSE... タイムアップ敗北", "#ff003c");
+              else endGame("DRAW... 引き分け", "#fff");
+            }
+          }
+        }, 1000);
+      }
+
+      document.querySelectorAll(".select-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          const style = e.currentTarget.id.replace("btn-", "");
+          initGame(style);
+          selectScreen.style.display = "none";
+          gameStarted = true;
+        });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        gameStarted = false;
+        selectScreen.style.display = "flex";
+        if (timerInterval) clearInterval(timerInterval);
+      });
+
+      // --- ジョイスティック操作 ---
+      const joyBase = document.getElementById("joystick-base");
+      const joyStick = document.getElementById("joystick-stick");
+      let joyActive = false;
+
+      function moveJoystick(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
+        const maxDist = rect.width / 2;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > maxDist) {
+          dx = (dx / dist) * maxDist;
+          dy = (dy / dist) * maxDist;
+        }
+        joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+        inputVector.x = dx / maxDist;
+        inputVector.y = dy / maxDist;
+      }
+
+      function endJoystick() {
+        joyStick.style.transform = `translate(0px, 0px)`;
+        inputVector.x = 0;
+        inputVector.y = 0;
+        joyActive = false;
+      }
+
+      joyBase.addEventListener("touchstart", (e) => {
+        joyActive = true;
+        moveJoystick(e.touches[0].clientX, e.touches[0].clientY);
+      });
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (joyActive)
+            moveJoystick(e.touches[0].clientX, e.touches[0].clientY);
+        },
+        { passive: true }
+      );
+      window.addEventListener("touchend", endJoystick);
+
+      joyBase.addEventListener("mousedown", (e) => {
+        joyActive = true;
+        moveJoystick(e.clientX, e.clientY);
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (joyActive) moveJoystick(e.clientX, e.clientY);
+      });
+      window.addEventListener("mouseup", endJoystick);
+
+      const dashBtn = document.getElementById("dash-btn");
+      const attackBtn = document.getElementById("attack-btn");
+
+      ["touchstart", "mousedown"].forEach((evt) => {
+        dashBtn.addEventListener(evt, (e) => {
+          e.preventDefault();
+          isDashPressed = true;
+        });
+        attackBtn.addEventListener(evt, (e) => {
+          e.preventDefault();
+          isAttackPressed = true;
+        });
+      });
+      ["touchend", "mouseup", "mouseleave"].forEach((evt) => {
+        dashBtn.addEventListener(evt, () => (isDashPressed = false));
+        attackBtn.addEventListener(evt, () => (isAttackPressed = false));
+      });
+
+      // --- メインアップデート処理 ---
+      function update() {
+        if (!gameStarted || isGameOver) return;
+
+        // クールダウン
+        if (attackSkill.cooldown > 0) {
+          attackSkill.cooldown--;
+          cooldownOverlay.style.height = `${
+            (attackSkill.cooldown / attackSkill.maxCooldown) * 100
+          }%`;
+        }
+
+        // パーティクルの更新
+        particles.forEach((p, index) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+          if (p.life <= 0) particles.splice(index, 1);
+        });
+
+        // 1. プレイヤーの移動
+        let isDashing =
+          (keys["shift"] || keys[" "] || isDashPressed) && player.stamina > 0;
+        if (isDashing) {
+          player.currentSpeed = player.baseSpeed * 2.2;
+          player.stamina -= 1.8;
+        } else {
+          player.currentSpeed = player.baseSpeed;
+          if (player.stamina < 100) player.stamina += 0.4;
+        }
+        staminaBar.style.width = `${player.stamina}%`;
+
+        let kbX = 0,
+          kbY = 0;
+        if (keys["arrowleft"] || keys["a"]) kbX = -1;
+        if (keys["arrowright"] || keys["d"]) kbX = 1;
+        if (keys["arrowup"] || keys["w"]) kbY = -1;
+        if (keys["arrowdown"] || keys["s"]) kbY = 1;
+
+        let finalX = kbX !== 0 || kbY !== 0 ? kbX : inputVector.x;
+        let finalY = kbX !== 0 || kbY !== 0 ? kbY : inputVector.y;
+
+        if (finalX !== 0 || finalY !== 0) {
+          player.angle = Math.atan2(finalY, finalX);
+          const len = Math.hypot(finalX, finalY);
+          let nx =
+            player.x + (finalX / (len > 1 ? len : 1)) * player.currentSpeed;
+          let ny =
+            player.y + (finalY / (len > 1 ? len : 1)) * player.currentSpeed;
+          if (nx > player.radius && nx < canvas.width - player.radius)
+            player.x = nx;
+          if (ny > player.radius && ny < canvas.height - player.radius)
+            player.y = ny;
+        }
+
+        // 2. プレイヤーの攻撃（スキル）発動
+        if (
+          (keys["e"] || isAttackPressed) &&
+          attackSkill.cooldown === 0 &&
+          !attackSkill.isActive
+        ) {
+          attackSkill.isActive = true;
+          attackSkill.timer = player.atkDuration;
+          attackSkill.cooldown = attackSkill.maxCooldown;
+          // 攻撃の発生源を中心から少し前に
+          attackSkill.x = player.x + Math.cos(player.angle) * 35;
+          attackSkill.y = player.y + Math.sin(player.angle) * 35;
+          attackSkill.currentRadius = 10; // 徐々に広がる波紋にする
+        }
+
+        if (attackSkill.isActive) {
+          attackSkill.timer--;
+          // 波紋の大きさを射程(atkRadius)に向けて徐々に大きくする
+          let progress =
+            (player.atkDuration - attackSkill.timer) / player.atkDuration;
+          attackSkill.currentRadius = player.atkRadius * progress;
+
+          // 毎フレーム敵との当たり判定をチェック
+          enemies.forEach((enemy) => {
+            if (enemy.stunTimer === 0) {
+              // まだ喰らっていない敵だけ判定
+              let d = Math.hypot(
+                attackSkill.x - enemy.x,
+                attackSkill.y - enemy.y
+              );
+              // 広がりつつある波紋の範囲内に敵が入ったらヒット
+              if (d < attackSkill.currentRadius + enemy.radius) {
+                enemy.stunTimer = player.stunDuration;
+
+                // ヒットエフェクトの生成
+                createHitParticles(enemy.x, enemy.y, "#f1c40f");
+
+                // ノックバック（吹き飛ばし）
+                let pAngle = Math.atan2(enemy.y - player.y, enemy.x - player.x);
+                enemy.x += Math.cos(pAngle) * player.knockback;
+                enemy.y += Math.sin(pAngle) * player.knockback;
+              }
+            }
+          });
+
+          if (attackSkill.timer <= 0) attackSkill.isActive = false;
+        }
+
+        // 3. AIの行動処理
+        const allBots = [...allies, ...enemies];
+        allBots.forEach((bot) => {
+          if (bot.stunTimer > 0) {
+            bot.stunTimer--;
+            return;
+          }
+
+          let bestFlag = flags[0];
+          let minDist = Infinity;
+          flags.forEach((f) => {
+            if (f.team !== bot.team) {
+              let d = Math.hypot(f.x - bot.x, f.y - bot.y);
+              if (d < minDist) {
+                minDist = d;
+                bestFlag = f;
+              }
+            }
+          });
+
+          let angle = Math.atan2(bestFlag.y - bot.y, bestFlag.x - bot.x);
+
+          let oppTeam = bot.team === "player" ? enemies : [player, ...allies];
+          oppTeam.forEach((opp) => {
+            let d = Math.hypot(opp.x - bot.x, opp.y - bot.y);
+            if (d < 120 && (opp.stunTimer === 0 || opp === player)) {
+              angle = Math.atan2(opp.y - bot.y, opp.x - bot.x);
+            }
+          });
+
+          bot.x += Math.cos(angle) * bot.speed;
+          bot.y += Math.sin(angle) * bot.speed;
+          bot.x = Math.max(
+            bot.radius,
+            Math.min(canvas.width - bot.radius, bot.x)
+          );
+          bot.y = Math.max(
+            bot.radius,
+            Math.min(canvas.height - bot.radius, bot.y)
+          );
+        });
+
+        // 4. 敵から味方チームへの衝突
+        enemies.forEach((enemy) => {
+          if (enemy.stunTimer > 0) return;
+
+          let dp = Math.hypot(player.x - enemy.x, player.y - enemy.y);
+          if (dp < player.radius + enemy.radius) {
+            let ang = Math.atan2(player.y - enemy.y, player.x - enemy.x);
+            player.x += Math.cos(ang) * enemy.knockbackPower;
+            player.y += Math.sin(ang) * enemy.knockbackPower;
+            player.stamina = Math.max(0, player.stamina - 15);
+            createHitParticles(player.x, player.y, "#ff003c"); // プレイヤー被弾
+          }
+
+          allies.forEach((ally) => {
+            if (ally.stunTimer > 0) return;
+            let da = Math.hypot(ally.x - enemy.x, ally.y - enemy.y);
+            if (da < ally.radius + enemy.radius) {
+              ally.stunTimer = 50;
+              let ang = Math.atan2(ally.y - enemy.y, ally.x - enemy.x);
+              ally.x += Math.cos(ang) * enemy.knockbackPower;
+              ally.y += Math.sin(ang) * enemy.knockbackPower;
+              createHitParticles(ally.x, ally.y, "#ff003c");
+            }
+          });
+        });
+
+        // 5. 旗の奪取処理
+        flags.forEach((flag) => {
+          let pIn =
+            Math.hypot(player.x - flag.x, player.y - flag.y) < flag.radius;
+          let allyIn = allies.some(
+            (a) =>
+              a.stunTimer === 0 &&
+              Math.hypot(a.x - flag.x, a.y - flag.y) < flag.radius
+          );
+          let enemyIn = enemies.some(
+            (e) =>
+              e.stunTimer === 0 &&
+              Math.hypot(e.x - flag.x, e.y - flag.y) < flag.radius
+          );
+
+          let playerTeamCount = (pIn ? 1 : 0) + (allyIn ? 1 : 0);
+          let enemyTeamCount = enemyIn ? 1 : 0;
+
+          if (playerTeamCount > 0 && enemyTeamCount === 0) {
+            if (flag.team !== "player") {
+              flag.progress += pIn ? player.flagSpeed : 0.3;
+              if (flag.progress >= 100) {
+                flag.progress = 100;
+                flag.team = "player";
+              }
+            }
+          } else if (enemyTeamCount > 0 && playerTeamCount === 0) {
+            if (flag.team !== "enemy") {
+              flag.progress += 0.3;
+              if (flag.progress >= 100) {
+                flag.progress = 100;
+                flag.team = "enemy";
+              }
+            }
+          }
+        });
+
+        let pFlags = flags.filter((f) => f.team === "player").length;
+        scoreEl.innerText = `${pFlags} / ${flags.length}`;
+        if (pFlags === flags.length)
+          endGame("VICTORY! 全てのお宝を奪取しました！", "#00ffcc");
+        if (flags.filter((f) => f.team === "enemy").length === flags.length)
+          endGame("DEFEAT... 敵に全て奪われました", "#ff003c");
+      }
+
+      // --- 補助描画関数 ---
+      function drawGlow(x, y, radius, color, blur) {
+        ctx.shadowBlur = blur;
+        ctx.shadowColor = color;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // --- 描画処理 ---
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 背景グリッド
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.03)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < canvas.width; i += 40) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, canvas.height);
+          ctx.stroke();
+        }
+        for (let i = 0; i < canvas.height; i += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(canvas.width, i);
+          ctx.stroke();
+        }
+
+        // 1. 旗の描画
+        flags.forEach((flag) => {
+          ctx.beginPath();
+          ctx.arc(flag.x, flag.y, flag.radius, 0, Math.PI * 2);
+          if (flag.team === "player") ctx.fillStyle = "rgba(0, 210, 255, 0.12)";
+          else if (flag.team === "enemy")
+            ctx.fillStyle = "rgba(255, 0, 60, 0.12)";
+          else ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+          ctx.fill();
+          ctx.strokeStyle =
+            flag.team === "player"
+              ? "#00d2ff"
+              : flag.team === "enemy"
+              ? "#ff003c"
+              : "#555";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(flag.x - 8, flag.y + 20);
+          ctx.lineTo(flag.x - 8, flag.y - 25);
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(flag.x - 8, flag.y - 25);
+          ctx.lineTo(flag.x + 15, flag.y - 15);
+          ctx.lineTo(flag.x - 8, flag.y - 5);
+          ctx.fillStyle =
+            flag.team === "player"
+              ? "#00d2ff"
+              : flag.team === "enemy"
+              ? "#ff003c"
+              : "#777";
+          ctx.fill();
+
+          if (flag.team !== "player" && flag.progress > 0) {
+            ctx.beginPath();
+            ctx.arc(
+              flag.x,
+              flag.y,
+              flag.radius + 4,
+              -Math.PI / 2,
+              -Math.PI / 2 + Math.PI * 2 * (flag.progress / 100)
+            );
+            ctx.strokeStyle = flag.team === "enemy" ? "#ff003c" : "#f1c40f";
+            ctx.lineWidth = 4;
+            ctx.stroke();
+          }
+        });
+
+        if (!gameStarted) return;
+
+        // 2. 攻撃スキル波紋エフェクトの描画
+        if (attackSkill.isActive) {
+          ctx.save();
+          let alpha = attackSkill.timer / player.atkDuration;
+          ctx.strokeStyle = `rgba(241, 196, 15, ${alpha})`;
+          ctx.lineWidth = 5;
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = "#f1c40f";
+          ctx.beginPath();
+          // 徐々に広がる円を描画
+          ctx.arc(
+            attackSkill.x,
+            attackSkill.y,
+            attackSkill.currentRadius,
+            0,
+            Math.PI * 2
+          );
+          ctx.stroke();
+          // 内側を薄く塗りつぶす
+          ctx.fillStyle = `rgba(241, 196, 15, ${alpha * 0.15})`;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. パーティクルの描画（火花）
+        particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = p.life / p.maxLife;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 4. 味方AIの描画
+        allies.forEach((ally) => {
+          if (ally.stunTimer > 0) {
+            // 味方の気絶
+            drawGlow(ally.x, ally.y, ally.radius, "rgba(255,255,255,0.4)", 10);
+          } else {
+            ctx.beginPath();
+            ctx.arc(ally.x, ally.y, ally.radius, 0, Math.PI * 2);
+            ctx.fillStyle = ally.color;
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        });
+
+        // 5. 敵AIの描画
+        enemies.forEach((enemy) => {
+          if (enemy.stunTimer > 0) {
+            // スタン状態（気絶中）：体を青白く発光させる
+            drawGlow(enemy.x, enemy.y, enemy.radius, "#00ffcc", 20);
+
+            // 【追加】頭上のピヨピヨ（星）エフェクト
+            let time = Date.now() * 0.01;
+            ctx.fillStyle = "#f1c40f";
+            for (let i = 0; i < 3; i++) {
+              let angle = time + (i * Math.PI * 2) / 3;
+              let sx = enemy.x + Math.cos(angle) * 14;
+              let sy = enemy.y - 25 + Math.sin(angle) * 5;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          } else {
+            ctx.beginPath();
+            ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+            ctx.fillStyle = enemy.color;
+            ctx.fill();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        });
+
+        // 6. プレイヤー（自分）の描画
+        ctx.save();
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = player.color;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+        ctx.fillStyle = player.color;
+        ctx.fill();
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // プレイヤーの向きインジケータ
+        ctx.beginPath();
+        ctx.arc(
+          player.x + Math.cos(player.angle) * 12,
+          player.y + Math.sin(player.angle) * 12,
+          4,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = "#fff";
+        ctx.fill();
+      }
+
+      function endGame(text, color) {
+        isGameOver = true;
+        messageEl.innerText = text;
+        messageEl.style.color = color;
+        messageEl.style.textShadow = `0 0 20px ${color}`;
+        messageEl.style.display = "block";
+      }
+
+      function loop() {
+        update();
+        draw();
+        animationFrameId = requestAnimationFrame(loop);
+      }
+      loop();
+    </script>
+  </body>
+</html>
